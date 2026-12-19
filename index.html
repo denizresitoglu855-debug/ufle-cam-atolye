@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Üfle cam atölyesi</title>
+<meta name="claude:search" content="Üfle, Beykoz'da kurgusal bir cam atölyesinin kaydırma animasyonlu tanıtım sitesi. Sayfa aşağı kaydıkça kum parçacıkları erir, balon olur, kalıba girer ve koleksiyondaki cam parçalara dönüşür. Kobalt, erimiş turuncu ve opal renklerde; GSAP ve WebGL ile yapılmış, ödül sitesi tarzında bir scroll deneyimi.">
+<meta name="description" content="Üfle, kum, ateş ve nefesle çalışan kurgusal bir cam atölyesi.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1433d6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231433d6'/%3E%3Cpath d='M12 27h8l1-1-3-3c5-3 6-9 1-12-1-1-1-4 1-6h-8c2 2 2 5 1 6-5 3-4 9 1 12l-3 3z' fill='%23f4f1fa'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="loading">
+
+<a class="skip" href="#koleksiyon">Koleksiyona geç</a>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<div class="loader" aria-hidden="true">
+  <svg class="loader-form" viewBox="-110 -110 220 220"><path></path></svg>
+  <p class="loader-temp"><span>24</span>°C</p>
+</div>
+
+<svg class="pour" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+  <path fill="#ffc52e"></path><path fill="#ff7a1a"></path><path fill="#ff4e11"></path>
+</svg>
+
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs id="defs">
+  <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/><feColorMatrix in="b" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -9"/></filter>
+</defs></svg>
+
+<header class="nav">
+  <a class="logo" href="#giris" data-magnetic aria-label="Üfle, başa dön">üfle</a>
+  <div class="temp glass" data-glass="22" title="Camın bu bölümdeki sıcaklığı">
+    <i aria-hidden="true"></i><span class="temp-n">24</span>°C
+  </div>
+  <nav aria-label="Ana menü">
+    <a href="#kum" data-magnetic>Süreç</a>
+    <a href="#koleksiyon" data-magnetic>Koleksiyon</a>
+    <a href="#son" data-magnetic>Atölye</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <section id="giris" class="track hero" style="--h:210">
+    <div class="stage">
+      <h1 class="word-fallback">üfle</h1>
+      <p class="hero-text">Beykoz’da bir cam atölyesi. Kum, ateş ve nefesle çalışıyoruz.</p>
+      <button class="blow glass" data-glass="60" data-magnetic type="button" aria-describedby="blow-hint">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56"/><circle class="blow-ring" cx="60" cy="60" r="56"/></svg>
+        <span>Basılı tut, üfle</span>
+      </button>
+      <span id="blow-hint" class="sr">Düğmeyi basılı tuttukça cam şişer, bırakınca esneyerek geri döner.</span>
+    </div>
+  </section>
+
+  <section id="kum" class="track sand" style="--h:380">
+    <div class="stage">
+      <div class="sand-copy">
+        <h2 class="split">Her cam önce kumdu</h2>
+        <p class="split-p">Tek başına hiçbiri saydam değil. Kum, soda ve kireç karışır, fırına girer, birbirini unutur.</p>
+      </div>
+      <figure class="batch">
+        <div class="batch-grid" role="img" aria-label="Yaklaşık yüzde 72 silis kumu, 14 soda, 10 kireç, 4 renk ve arıtıcı"></div>
+        <figcaption>
+          <span><b>S</b> silis kumu, 72</span><span><b>N</b> soda, 14</span><span><b>C</b> kireç, 10</span><span><b>+</b> renk ve arıtıcı, 4</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="ates" class="track fire" style="--h:380">
+    <div class="stage">
+      <h2 class="kinetic" aria-label="Isındıkça yumuşar">
+        <span class="kin" aria-hidden="true">Isındıkça</span>
+        <span class="kin" aria-hidden="true">yumuşar</span>
+      </h2>
+      <p class="fire-copy">1.450 derecede kum akmaya başlar. 1.100’de bal kıvamına gelir ve pipoya sarılır.</p>
+    </div>
+  </section>
+
+  <section id="nefes" class="track breath" style="--h:320">
+    <div class="stage">
+      <h2 class="blur-words">Sonra tek bir nefes. Ne çok ne az. Cam, üfleyenin ciğerinden bir hacim ödünç alır ve bir daha geri vermez.</h2>
+    </div>
+  </section>
+
+  <section id="kalip" class="track mold" style="--h:760">
+    <span id="pencere" class="anchor"></span>
+    <div class="stage">
+      <svg class="draft" aria-hidden="true">
+        <path class="draft-axis"/><path class="draft-grid"/>
+        <path class="draft-out"/>
+        <path class="draft-h"/><path class="draft-w"/>
+        <text class="draft-ht"></text><text class="draft-wt"></text>
+      </svg>
+      <div class="mold-copy">
+        <h2 class="sr">Kalıp defteri</h2>
+        <article data-cm="24"><h3>Laledan</h3><p>Kalıp defterinin ilk sayfası. Tek lale için çizilir, boynu elde çekilir.</p></article>
+        <article data-cm="31"><h3>Kandil</h3><p>Aynı balon, bu kez ağzı açılarak. Işığı yukarı değil, yana dağıtır.</p></article>
+        <article data-cm="9"><h3>İnce belli</h3><p>Defterin en küçük, en çok yapılan sayfası. İçinden bakınca Boğaz görünür.</p></article>
+      </div>
+      <div class="window">
+        <canvas id="view" aria-hidden="true"></canvas>
+        <div class="window-copy">
+          <h2 class="window-title">Atölyenin penceresi Boğaz’a bakar</h2>
+          <p>Yivli cam düz gerçeği sevmez. Fareyi gezdir, su kıpırdasın.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tavlama" class="track cool" style="--h:280">
+    <div class="stage">
+      <div class="panel glass" data-glass="34">
+        <h2 class="split">Soğuması, yapılmasından uzun sürer</h2>
+        <p>Şekil dakikalar içinde biter. Sonra cam tavlama fırınında on dört saat boyunca ağır ağır soğur. Acele edersen kendi kendine çatlar.</p>
+        <div class="curve">
+          <svg role="img" aria-label="On dört saatlik soğuma eğrisi: 1.100 dereceden 540’a iniş, bekleme, sonra oda sıcaklığına yavaş iniş">
+            <path class="curve-base"/>
+            <path class="curve-ghost"/><path class="curve-line"/>
+            <circle class="curve-dot" r="9"/>
+          </svg>
+          <div class="curve-x" aria-hidden="true"><span>fırına giriş</span><span>14 saat sonra</span></div>
+          <p class="curve-now"><b class="curve-h">0</b>. saat, <b class="curve-t">1.100</b>°C</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="light">
+    <svg class="edge edge-top" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+
+    <section id="renk" class="metals">
+      <h2 class="split">Camın rengini metal verir</h2>
+      <div class="marquee" data-dir="-1"><div class="marquee-in">
+        <span style="color:#1433d6">kobalt mavi</span><i data-form="laledan" style="color:#1433d6"></i>
+        <span style="color:#d40b45">altın kırmızı</span><i data-form="incebelli" style="color:#d40b45"></i>
+        <span style="color:#07857c">bakır turkuaz</span><i data-form="kandil" style="color:#07857c"></i>
+      </div></div>
+      <div class="marquee" data-dir="1"><div class="marquee-in">
+        <span style="color:#7a2be8">manganez mor</span><i data-form="gulabdan" style="color:#7a2be8"></i>
+        <span style="color:#0a7d48">demir yeşil</span><i data-form="surahi" style="color:#0a7d48"></i>
+        <span style="color:#c45f00">kükürt kehribar</span><i data-form="vazo" style="color:#c45f00"></i>
+      </div></div>
+    </section>
+
+    <section id="raf" class="shelf">
+      <div class="shelf-items" aria-hidden="true"></div>
+      <div class="shelf-copy">
+        <h2 class="split">Üst üste gelince üçüncü bir renk çıkar</h2>
+        <p class="split-p">Işık iki camdan da geçer. Kobaltın önüne kehribar koy, yeşil olur. Yakutun önüne turkuaz koy, gece olur.</p>
+      </div>
+    </section>
+
+    <section id="koleksiyon" class="works">
+      <div class="works-head">
+        <h2 class="split">Raftaki sekiz parça</h2>
+        <div class="filters" role="group" aria-label="Tekniğe göre süz">
+          <button type="button" class="on" data-f="" aria-pressed="true">Hepsi</button>
+          <button type="button" data-f="burgulu" aria-pressed="false">Burgulu</button>
+          <button type="button" data-f="yivli" aria-pressed="false">Yivli</button>
+          <button type="button" data-f="düz" aria-pressed="false">Düz üfleme</button>
+        </div>
+      </div>
+      <div class="grid"></div>
+    </section>
+
+    <section class="thread" id="iplik">
+      <p>Cam ipliği. Üzerinden geç, tınlasın.</p>
+      <svg aria-hidden="true"><path/></svg>
+    </section>
+
+    <svg class="edge edge-bottom" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+  </div>
+
+  <section id="son" class="track end" style="--h:190">
+    <div class="stage">
+      <h2 class="end-title">Kendi nefesini cama bırak</h2>
+      <div class="end-side">
+        <p>Cumartesileri atölye açık. Bir usta, bir pipo, bir de sen: iki saatte kendi bardağını üflersin.</p>
+        <a class="cta" data-magnetic href="mailto:merhaba@ufle.example"><span class="cta-fill"></span><span class="cta-t">Yer ayır</span></a>
+        <p class="mail">merhaba@ufle.example</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="colophon" id="kunye">
+    <div class="colophon-in">
+      <h2>Bu sayfada kıpırdayan her şey</h2>
+      <ul class="moves"></ul>
+      <div class="foot">
+        <p>Üfle kurgusal bir atölyedir. Adres, kişiler ve parçalar gerçek değildir; camın kimyası gerçektir.</p>
+        <button type="button" class="motion-toggle"></button>
+        <a href="#giris">Başa dön</a>
+      </div>
+    </div>
+  </footer>
+</main>
+
+<section class="piece" role="dialog" aria-modal="true" aria-labelledby="piece-name" hidden>
+  <button type="button" class="piece-back" data-magnetic>Rafa dön</button>
+  <div class="piece-text">
+    <h2 id="piece-name"></h2>
+    <p class="piece-desc"></p>
+  </div>
+  <dl class="piece-spec"></dl>
+  <div class="piece-nav">
+    <button type="button" class="piece-prev" data-magnetic>Önceki</button>
+    <button type="button" class="piece-next" data-magnetic>Sonraki</button>
+  </div>
+  <p class="piece-hint">Sürükleyerek çevir</p>
+</section>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/SplitText.min.js"></script>
+<script src="vendor/MorphSVGPlugin.min.js"></script>
+<script src="vendor/DrawSVGPlugin.min.js"></script>
+<script src="vendor/Flip.min.js"></script>
+<script src="vendor/CustomEase.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script src="js/vessels.js"></script>
+<script src="js/gl.js"></script>
+<script src="js/view.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
